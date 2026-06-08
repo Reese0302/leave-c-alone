@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "wechat",
+      "name": "微信",
+      "priority": "P0",
+      "process": [
+        {"name": "WeChat.exe", "level": "must", "close_hint": "右键系统托盘微信图标 → 退出"},
+        {"name": "WeChatApp.exe", "level": "should", "close_hint": null}
+      ],
+      "inherits_from": null,
+      "locations": [
+        {
+          "path": "%APPDATA%\\Tencent\\WeChat",
+          "description": "聊天记录和配置",
+          "default_type": "B",
+          "methods": [
+            {
+              "type": "B",
+              "method": "app_setting",
+              "label": "官方迁移（推荐）",
+              "steps": "微信设置 → 文件管理 → 更改 → 选择目标盘 → 微信自动迁移数据"
+            },
+            {
+              "type": "C",
+              "method": "junction",
+              "label": "Junction 重定向",
+              "junction_compatible": true,
+              "risk_note": "微信更新时可能需要重建链接；删除 junction 会同时删除目标数据"
+            }
+          ],
+          "notes": "微信数据通常 2-20 GB，是 C 盘最大的常驻增长源"
+        },
+        {
+          "path": "%USERPROFILE%\\Documents\\WeChat Files",
+          "description": "文件下载目录",
+          "default_type": "B",
+          "methods": [
+            {
+              "type": "B",
+              "method": "app_setting",
+              "label": "官方迁移（推荐）",
+              "steps": "微信设置 → 文件管理 → 更改 → 选择目标盘"
+            }
+          ],
+          "notes": "与聊天记录目录同步迁移"
+        }
+      ]
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome",
+      "priority": "P0",
+      "process": [
+        {"name": "chrome.exe", "level": "must", "close_hint": "关闭所有 Chrome 窗口"}
+      ],
+      "inherits_from": null,
+      "locations": [
+        {
+          "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data",
+          "description": "用户数据（书签、密码、扩展、缓存）",
+          "default_type": "B",
+          "methods": [
+            {
+              "type": "B",
+              "method": "launch_param",
+              "label": "启动参数（推荐）",
+              "steps": "修改 Chrome 快捷方式，目标字段末尾加 --user-data-dir=\"<TARGET>\\LeaveC\\ChromeProfile\""
+            },
+            {
+              "type": "C",
+              "method": "junction",
+              "label": "Junction 重定向",
+              "junction_compatible": true,
+              "risk_note": "Chrome 更新可能重建目录结构；删除 junction 会同时删除目标数据"
+            }
+          ],
+          "notes": "Chrome 数据通常 0.5-3 GB"
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "name": "Edge",
+      "priority": "P0",
+      "process": [
+        {"name": "msedge.exe", "level": "must", "close_hint": "关闭所有 Edge 窗口"}
+      ],
+      "inherits_from": "chrome",
+      "locations": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data",
+          "description": "用户数据（书签、密码、扩展、缓存）",
+          "default_type": "B",
+          "methods": [
+            {
+              "type": "B",
+              "method": "launch_param",
+              "label": "启动参数（推荐）",
+              "steps": "修改 Edge 快捷方式，目标字段末尾加 --user-data-dir=\"<TARGET>\\LeaveC\\EdgeProfile\""
+            },
+            {
+              "type": "C",
+              "method": "junction",
+              "label": "Junction 重定向",
+              "junction_compatible": true,
+              "risk_note": "继承 Chrome 兼容性；Edge 更新可能重建目录结构"
+            }
+          ],
+          "notes": "Edge 数据通常 0.5-3 GB"
+        }
+      ]
+    },
+    {
+      "id": "windows_temp",
+      "name": "Windows 临时文件",
+      "priority": "P0",
+      "process": [],
+      "inherits_from": null,
+      "locations": [
+        {
+          "path": "%TEMP%",
+          "description": "用户临时文件",
+          "default_type": "A",
+          "methods": [
+            {
+              "type": "A",
+              "method": "delete",
+              "label": "清理",
+              "risk_note": "正在使用的临时文件会被跳过，无风险"
+            }
+          ],
+          "notes": "通常 1-5 GB"
+        },
+        {
+          "path": "C:\\Windows\\Temp",
+          "description": "系统临时文件",
+          "default_type": "A",
+          "methods": [
+            {
+              "type": "A",
+              "method": "delete",
+              "label": "清理",
+              "risk_note": "需要管理员权限；正在使用的文件会被跳过"
+            }
+          ],
+          "notes": "通常 0.5-2 GB"
+        }
+      ]
+    },
+    {
+      "id": "windows_old",
+      "name": "Windows.old",
+      "priority": "P0",
+      "process": [],
+      "inherits_from": null,
+      "locations": [
+        {
+          "path": "C:\\Windows.old",
+          "description": "系统升级残留（可回退到上一版本）",
+          "default_type": "A",
+          "methods": [
+            {
+              "type": "A",
+              "method": "delete",
+              "label": "清理",
+              "risk_note": "删除后无法回退到上一个 Windows 版本"
+            }
+          ],
+          "notes": "通常 5-20 GB，仅在系统升级后存在"
+        }
+      ]
+    },
+    {
+      "id": "recycle_bin",
+      "name": "回收站",
+      "priority": "P0",
+      "process": [],
+      "inherits_from": null,
+      "locations": [
+        {
+          "path": "C:\\$Recycle.Bin",
+          "description": "已删除文件",
+          "default_type": "A",
+          "methods": [
+            {
+              "type": "A",
+              "method": "delete",
+              "label": "清空回收站",
+              "risk_note": "清空后无法恢复已删除文件"
+            }
+          ],
+          "notes": "大小不定，取决于回收站内容"
+        }
+      ]
+    }
+  ]
+}
